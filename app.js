@@ -26,14 +26,15 @@ function generateID(){
     return crypto.randomUUID();
 }
 
-
 //Conversion logic
+//how many tsp in volume units
 const volumeConversions = { 
     tsp: 1, 
     tbsp: 3, 
     cup: 48, 
     ml: 0.202884
 };
+//how many g in weight units
 const weightConversions = {
     g: 1, 
     oz: 28.3495
@@ -228,7 +229,7 @@ function pantryList(){
         navigateTo("ingredient-form", {id: id});
     });
 
-       //create Top Up / Edit and Delete buttons
+    //create Top Up / Edit and Delete buttons
     const deleteBtn = document.createElement("button");
     deleteBtn.textContent = "Delete"
     deleteBtn.className = 'btn btn-danger';
@@ -309,6 +310,8 @@ function setupIngredientForm(id = null){
 //save new ingredient or add top-up amount to existing ingredient
 function handleIngredientSubmit(e){
     e.preventDefault();
+
+    //read from current values and check if an existing item is being topped off
     const name = document.getElementById("ing-name").value.trim();
     const type = document.getElementById("ing-type").value;
     let pantry = getPantry();
@@ -318,24 +321,28 @@ function handleIngredientSubmit(e){
     let canonicalUnit = "unit";
 
     if (type === "discrete"){
+        //discrete items are always stored as whole numbers in "unit"
         const rawQty = Math.max(0, parseFloat(document.getElementById("ing-discrete-qty").value) || 0);
         addedQuantity = Math.round(rawQty);
     } else {
+        //keep existing canonical unit when topping up, or read the chosen unit for new items
         canonicalUnit = existingItem ? existingItem.unit : document.getElementById("ing-canonical-unit").value;
         const isDirect = document.getElementById("ing-input-mode").value === "direct";
 
         let rawAmount = 0;
         let fromUnit = canonicalUnit;
         if (isDirect){
+            //read direct measurment amount and unit
             rawAmount = Math.max(0, parseFloat(document.getElementById("ing-direct-qty").value) || 0);
             fromUnit = document.getElementById("ing-direct-unit").value;
         } else {
+            //calcculate total package quantity (packages * serving size)
             const pkgCount = Math.max(0, parseFloat(document.getElementById("ing-pkg-count").value) || 0);
             const servingSize = Math.max(0, parseFloat(document.getElementById("ing-serving-size").value) || 0);
             rawAmount = pkgCount * servingSize;
             fromUnit = document.getElementById("ing-serving-unit").value;
         }
-
+        //convert entered amount into the ingredient;s canonical storage unit
         const converted = convertUnit(rawAmount, fromUnit, canonicalUnit);
         if (converted === null){
             showFlash(`Cannot convert ${fromUnit} to ${canonicalUnit}!`, true);
@@ -345,11 +352,13 @@ function handleIngredientSubmit(e){
     }
 
     if (existingItem){
+        //add new amount to existing pantry stock
         let newTotal = existingItem.quantity + addedQuantity;
         if (existingItem.type === "discrete") newTotal = Math.round(newTotal);
         pantry = pantry.map(item => item.id === editingId ? { ...item, name, quantity: newTotal } : item);
         showFlash(`Topped up ${name}!`);
     } else {
+        //create brand-new pantry record with a uniquely generated id
         pantry.push({ id: generateID(), name, type, quantity: addedQuantity, unit: canonicalUnit });
         showFlash(`Added ${name} to pantry!`);
     }
@@ -406,14 +415,14 @@ function renderRecipesList(){
         viewButton.addEventListener("click", () => {
             navigateTo("recipe-detail", { id: recipe.id });
         });
-
+        //edit button for recipes
         const editButton = document.createElement("button");
         editButton.textContent = "Edit";
         editButton.className = "btn btn-secondary";
         editButton.addEventListener("click", () => {
             navigateTo("recipe-form", { id: recipe.id });
         });
-
+        //delete button for recipes
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Delete";
         deleteButton.className = "btn btn-danger";
@@ -441,6 +450,7 @@ function deleteRecipe(id){
 //add a dynamic ingredient row to the recipe form and lock unit if discrete
 function addRecipeIngredientRow(selectedIngredientId = "", savedQuantity = 1, savedUnit = "cup"){
     const pantry = getPantry();
+    //prevent adding a row if the user has no items in their pantry
     if (pantry.length === 0){
         showFlash("Add ingredients to your pantry first!", true);
         return;
@@ -448,7 +458,7 @@ function addRecipeIngredientRow(selectedIngredientId = "", savedQuantity = 1, sa
 
     const row = document.createElement("div");
     row.className = "recipe-ing-row";
-
+    //build the ingredient dropdown, populate it with current pantry items
     const ingredientSelect = document.createElement("select");
     ingredientSelect.className = "rec-ing-id";
     for (let pantryItem of pantry){
@@ -460,7 +470,7 @@ function addRecipeIngredientRow(selectedIngredientId = "", savedQuantity = 1, sa
         }
         ingredientSelect.appendChild(option);
     }
-
+    //numeric quantity input
     const quantityInput = document.createElement("input");
     quantityInput.className = "rec-ing-qty";
     quantityInput.type = "number";
@@ -469,6 +479,7 @@ function addRecipeIngredientRow(selectedIngredientId = "", savedQuantity = 1, sa
     quantityInput.value = savedQuantity;
     quantityInput.required = true;
 
+    //measurement unit dropdown
     const unitSelect = document.createElement("select");
     unitSelect.className = "rec-ing-unit";
     const availableUnits = ["unit", "tsp", "tbsp", "cup", "ml", "g", "oz"];
@@ -540,6 +551,7 @@ function setupRecipeForm(id = null){
             );
         }
     } else {
+        //sets a default title when creating a new recipe
         formTitle.textContent = "Add Recipe";
     }
 }
@@ -644,7 +656,7 @@ function renderRecipeDetail(id){
         { label: "1×", value: 1 },
         { label: "2×", value: 2 }
     ];
-
+    //create scale obuttons and re-render when clicked
     for (let option of scaleOptions){
         const scaleButton = document.createElement("button");
         scaleButton.textContent = option.label;
@@ -656,7 +668,7 @@ function renderRecipeDetail(id){
         scaleContainer.appendChild(scaleButton);
     }
     detailContainer.appendChild(scaleContainer);
-
+//build the scaled ingredient list and compare against pantry stock
     const ingredientsHeading = document.createElement("h3");
     ingredientsHeading.textContent = "Ingredients Needed";
     detailContainer.appendChild(ingredientsHeading);
@@ -668,16 +680,19 @@ function renderRecipeDetail(id){
         const pantryItem = getIngredientById(recipeIngredient.ingredientId);
         const scaledAmount = recipeIngredient.quantity * currentRecipeScale;
 
+        //format the scales recipe with while numbers or fractions
         const neededDisplay = recipeIngredient.unit === "unit"
             ? Math.round(scaledAmount)
             : formatQuantity(scaledAmount);
         const neededUnitLabel = pluralizeUnit(recipeIngredient.unit, scaledAmount);
         const neededText = `${neededDisplay} ${neededUnitLabel}`;
 
+        //flag if the ingredient was deleted ot missing from pantry
         if (!pantryItem){
             listItem.textContent = `Missing Pantry Item — need ${neededText} (have 0)`;
             listItem.classList.add("low-stock");
         } else {
+            //convert scaled requirement into pantry's stored unit to chek for avaliability
             const convertedNeeded = convertUnit(scaledAmount, recipeIngredient.unit, pantryItem.unit);
             const isShort = convertedNeeded === null || pantryItem.quantity < convertedNeeded;
 
@@ -686,6 +701,7 @@ function renderRecipeDetail(id){
                 : formatQuantity(pantryItem.quantity);
             const availableUnitLabel = pluralizeUnit(pantryItem.unit, pantryItem.quantity);
 
+            //highlight needed amount in red if stock is insufficient or units conflict
             const needSpan = document.createElement("span");
             needSpan.textContent = `${pantryItem.name}: ${neededText}`;
             if (isShort){
@@ -705,6 +721,7 @@ function renderRecipeDetail(id){
 
     detailContainer.appendChild(ingredientList);
 
+    //display recipe instructions title/oaragraph
     const instructionsHeading = document.createElement("h3");
     instructionsHeading.textContent = "Instructions";
     detailContainer.appendChild(instructionsHeading);
@@ -714,6 +731,7 @@ function renderRecipeDetail(id){
     instructionsParagraph.style.whiteSpace = "pre-line";
     detailContainer.appendChild(instructionsParagraph);
 
+    //create cook recipe button to deduct used amounts of ingredients from pantry
     const cookButton = document.createElement("button");
     cookButton.textContent = `Cook Recipe (${currentRecipeScale}×)`;
     cookButton.className = "btn";
