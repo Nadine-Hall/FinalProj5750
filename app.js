@@ -7,7 +7,7 @@ function getPantry(){
     const data = localStorage.getItem("ingredients");
     return data ? JSON.parse(data) : [];
 }
-//save ingredients to local storage undewr the key "ingredients"
+//save ingredients to local storage under the key "ingredients"
 function savePantry(ingredients){
     localStorage.setItem("ingredients", JSON.stringify(ingredients));
 }
@@ -167,7 +167,7 @@ function showFlash(message, isError = false){
         flash.classList.add("hidden");
     }, 3500);
 }
-//Filter, sort, and render pantry ingredienr cards
+//Filter, sort, and render pantry ingredient cards
 function pantryList(){
     const container = document.getElementById("pantry-list-container");
     const searchInput = document.getElementById("pantry-search");
@@ -217,7 +217,7 @@ function pantryList(){
     //puts the formatted text into the paragraph tag for qtyP
     qtyP.textContent = `In Pantry: ${formattedQty} ${unitLabel} (${type})`;
 
-    //highjlight an ingrediant if it is low in stock
+    //highjlight an ingredient if it is low in stock
     if (isLowStock){
         qtyP.classList.add("low-stock")
     }
@@ -336,7 +336,7 @@ function handleIngredientSubmit(e){
             rawAmount = Math.max(0, parseFloat(document.getElementById("ing-direct-qty").value) || 0);
             fromUnit = document.getElementById("ing-direct-unit").value;
         } else {
-            //calcculate total package quantity (packages * serving size)
+            //calculate total package quantity (packages * serving size)
             const pkgCount = Math.max(0, parseFloat(document.getElementById("ing-pkg-count").value) || 0);
             const servingSize = Math.max(0, parseFloat(document.getElementById("ing-serving-size").value) || 0);
             rawAmount = pkgCount * servingSize;
@@ -656,7 +656,7 @@ function renderRecipeDetail(id){
         { label: "1×", value: 1 },
         { label: "2×", value: 2 }
     ];
-    //create scale obuttons and re-render when clicked
+    //create scale buttons and re-render when clicked
     for (let option of scaleOptions){
         const scaleButton = document.createElement("button");
         scaleButton.textContent = option.label;
@@ -680,7 +680,7 @@ function renderRecipeDetail(id){
         const pantryItem = getIngredientById(recipeIngredient.ingredientId);
         const scaledAmount = recipeIngredient.quantity * currentRecipeScale;
 
-        //format the scales recipe with while numbers or fractions
+        //format the scaled recipe with whiole numbers or fractions
         const neededDisplay = recipeIngredient.unit === "unit"
             ? Math.round(scaledAmount)
             : formatQuantity(scaledAmount);
@@ -692,7 +692,7 @@ function renderRecipeDetail(id){
             listItem.textContent = `Missing Pantry Item — need ${neededText} (have 0)`;
             listItem.classList.add("low-stock");
         } else {
-            //convert scaled requirement into pantry's stored unit to chek for avaliability
+            //convert scaled requirement into pantry's stored unit to check for avaliability
             const convertedNeeded = convertUnit(scaledAmount, recipeIngredient.unit, pantryItem.unit);
             const isShort = convertedNeeded === null || pantryItem.quantity < convertedNeeded;
 
@@ -721,7 +721,7 @@ function renderRecipeDetail(id){
 
     detailContainer.appendChild(ingredientList);
 
-    //display recipe instructions title/oaragraph
+    //display recipe instructions title/paragraph
     const instructionsHeading = document.createElement("h3");
     instructionsHeading.textContent = "Instructions";
     detailContainer.appendChild(instructionsHeading);
