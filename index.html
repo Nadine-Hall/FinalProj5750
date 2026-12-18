@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pantry & Recipe App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="flash-message" class="hidden"></div>
+
+  <nav>
+    <button id="nav-home" class="nav-btn active" data-view="home">Home</button>
+    <button id="nav-recipes" class="nav-btn" data-view="recipes">Recipes</button>
+    <button id="nav-ingredients" class="nav-btn" data-view="ingredients">Ingredients</button>
+  </nav>
+
+  <!-- HOME VIEW -->
+  <section id="view-home" class="view-section">
+    <h1>Home</h1>
+    <p>Manage your pantry and recipes. Cook a recipe to automatically subtract ingredients.</p>
+  </section>
+
+  <!-- RECIPES LIST VIEW -->
+  <section id="view-recipes" class="view-section hidden">
+    <h1>Recipes</h1>
+    <button id="btn-add-recipe" class="btn">+ Add Recipe</button>
+    <div id="recipes-list-container"></div>
+  </section>
+
+  <!-- RECIPE FORM VIEW -->
+  <section id="view-recipe-form" class="view-section hidden">
+    <h2 id="recipe-form-title">Add Recipe</h2>
+    <form id="recipe-form" class="card">
+      <div>
+        <label for="rec-name">Recipe Name *</label>
+        <input type="text" id="rec-name" required />
+      </div>
+      <div>
+        <label for="rec-image">Image URL (Optional)</label>
+        <input type="url" id="rec-image" placeholder="https://example.com" />
+      </div>
+      <div>
+        <p><strong>Ingredients</strong></p>
+        <div id="recipe-ingredients-container"></div>
+        <button type="button" id="btn-add-recipe-ing" class="btn btn-secondary">+ Add Ingredient Row</button>
+      </div>
+      <div>
+        <label for="rec-instructions">Instructions *</label>
+        <textarea id="rec-instructions" rows="5" required></textarea>
+      </div>
+      <button type="submit" class="btn">Save Recipe</button>
+      <button type="button" id="btn-cancel-recipe" class="btn btn-secondary">Cancel</button>
+    </form>
+  </section>
+
+  <!-- RECIPE DETAIL VIEW -->
+  <section id="view-recipe-detail" class="view-section hidden">
+    <div id="recipe-detail-container" class="card"></div>
+  </section>
+
+  <!-- INGREDIENTS LIST VIEW -->
+  <section id="view-ingredients" class="view-section hidden">
+    <h1>Ingredients</h1>
+    <button id="btn-add-ingredient" class="btn">+ Add Ingredient</button>
+    <input type="text" id="pantry-search" placeholder="Search ingredients by name..." />
+    <div id="pantry-list-container"></div>
+  </section>
+
+  <!-- INGREDIENT FORM VIEW -->
+  <section id="view-ingredient-form" class="view-section hidden">
+    <h2 id="ingredient-form-title">Add Ingredient</h2>
+    <form id="ingredient-form" class="card">
+      <div>
+        <label for="ing-name">Ingredient Name *</label>
+        <input type="text" id="ing-name" required />
+      </div>
+      <div>
+        <label for="ing-type">Measurement Type *</label>
+        <select id="ing-type">
+          <option value="measured">Measured (e.g., flour, milk, sugar)</option>
+          <option value="discrete">Discrete (e.g., eggs, apples, cans)</option>
+        </select>
+        <small class="tip">Choose "Discrete" for whole countable items, or "Measured" for bulk/volume/weight.</small>
+      </div>
+
+      <!-- Discrete Section -->
+      <div id="discrete-fields" class="hidden">
+        <label for="ing-discrete-qty">Quantity to Add (Units) *</label>
+        <input type="number" id="ing-discrete-qty" min="0" step="1" value="1" />
+        <small class="tip">Enter whole numbers (e.g., 12 for a dozen eggs).</small>
+      </div>
+
+      <!-- Measured Section -->
+      <div id="measured-fields">
+        <div id="canonical-unit-group">
+          <label for="ing-canonical-unit">Canonical Storage Unit *</label>
+          <select id="ing-canonical-unit">
+            <option value="cup">cup</option>
+            <option value="tsp">tsp</option>
+            <option value="tbsp">tbsp</option>
+            <option value="ml">ml</option>
+            <option value="g">g</option>
+            <option value="oz">oz</option>
+          </select>
+          <small class="tip">The main unit your pantry tracks this item in (e.g., cups for flour).</small>
+        </div>
+
+        <div>
+          <label for="ing-input-mode">How are you adding this?</label>
+          <select id="ing-input-mode">
+            <option value="direct">Direct Amount / Package Unit</option>
+            <option value="servings">By Package Servings (Packages × Serving Size)</option>
+          </select>
+        </div>
+
+        <!-- Direct Mode -->
+        <div id="direct-input-fields">
+          <label for="ing-direct-qty">Package Quantity *</label>
+          <input type="number" id="ing-direct-qty" min="0" step="any" value="1" />
+          <label for="ing-direct-unit">Package Unit</label>
+          <select id="ing-direct-unit">
+            <option value="cup">cup</option>
+            <option value="tsp">tsp</option>
+            <option value="tbsp">tbsp</option>
+            <option value="ml">ml</option>
+            <option value="g">g</option>
+            <option value="oz">oz</option>
+          </select>
+        </div>
+
+        <!-- Servings Mode -->
+        <div id="servings-input-fields" class="hidden">
+          <label for="ing-pkg-count">Number of Packages *</label>
+          <input type="number" id="ing-pkg-count" min="0" step="any" value="1" />
+          <label for="ing-serving-size">Serving Size Amount *</label>
+          <input type="number" id="ing-serving-size" min="0" step="any" value="1" />
+          <label for="ing-serving-unit">Serving Size Unit</label>
+          <select id="ing-serving-unit">
+            <option value="cup">cup</option>
+            <option value="tsp">tsp</option>
+            <option value="tbsp">tbsp</option>
+            <option value="ml">ml</option>
+            <option value="g">g</option>
+            <option value="oz">oz</option>
+          </select>
+          <small class="tip">Example: 2 boxes × 1.5 cups per serving = 3 cups added.</small>
+        </div>
+      </div>
+
+      <button type="submit" class="btn">Save Ingredient</button>
+      <button type="button" id="btn-cancel-ingredient" class="btn btn-secondary">Cancel</button>
+    </form>
+  </section>
+
+  <!-- Make sure src matches your exact JS filename -->
+  <script src="app.js"></script>
+</body>
+</html>
